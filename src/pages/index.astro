@@ -1,0 +1,400 @@
+---
+// Page d'accueil : l'écran coupé en deux, à la main à gauche, avec le robot à droite.
+// Tous les exemples sont inventés : les remplacer par les vôtres. Les listes à modifier sont en haut du fichier.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site, cta } from '../config';
+
+const cnil = 'https://www.cnil.fr/fr/la-prospection-commerciale-par-courrier-electronique';
+
+// L'exemple pas à pas : une automatisation, de son départ à son résultat.
+const etapes = [
+  { type: 'declencheur', role: 'Le départ', texte: 'Chaque lundi à 6 h' },
+  { type: 'outil', role: 'Vos logiciels', texte: "Le fichier clients donne l'historique des commandes" },
+  { type: 'robot', role: 'Le robot', texte: 'Il prépare les relances' },
+  { type: 'humain', role: 'Vous', texte: 'Vous dites oui ou non' },
+  { type: 'fin', role: 'Résultat', texte: 'Le mail part, la fiche est à jour' },
+] as const;
+
+// Démonstration animée du haut de page. Exemples reconstitués, noms et chiffres inventés.
+// "apres" : numéro du message (à partir de 0) après lequel l'action se coche.
+const demos = [
+  {
+    onglet: 'Compte rendu',
+    msgs: [
+      { de: 'me', t: 'Je sors de chez Literie Marceau. Ils veulent refaire leur boutique en ligne en mars, budget 4 000 €. À rappeler jeudi.' },
+      { de: 'ai', t: "C'est noté. Je vous le rappelle jeudi à 9 h." },
+    ],
+    actions: [
+      { t: 'Compte rendu enregistré', d: 'Dans la fiche de Literie Marceau', apres: 1 },
+      { t: 'Affaire créée', d: 'Boutique en ligne, mars, 4 000 €', apres: 1 },
+      { t: 'Rappel programmé', d: 'Jeudi à 9 h', apres: 1 },
+    ],
+  },
+  {
+    onglet: 'Relances',
+    msgs: [
+      { de: 'me', t: 'Qui dois-je relancer cette semaine ?' },
+      { de: 'ai', t: "Cinq clients. Ils avaient tous acheté à cette période l'an dernier. Les mails sont prêts. Je les envoie ?" },
+      { de: 'me', t: 'Oui.' },
+      { de: 'ai', t: "C'est parti." },
+    ],
+    actions: [
+      { t: '5 clients à relancer', d: "Trouvés dans l'historique des commandes", apres: 1 },
+      { t: '5 mails préparés', d: 'Un par client, à votre nom', apres: 1 },
+      { t: 'Mails envoyés', d: 'Seulement après votre accord', apres: 3 },
+    ],
+  },
+  {
+    onglet: 'Devis',
+    msgs: [
+      { de: 'me', t: 'Prépare le devis pour la boulangerie Roux, même prestation que le mois dernier.' },
+      { de: 'ai', t: 'Le devis est prêt, 1 850 € HT. Je le leur envoie ?' },
+      { de: 'me', t: 'Oui.' },
+      { de: 'ai', t: "C'est envoyé." },
+    ],
+    actions: [
+      { t: 'Devis rempli', d: 'Repris du dernier devis signé', apres: 1 },
+      { t: 'Devis envoyé', d: 'Seulement après votre accord', apres: 3 },
+      { t: 'Relance prévue', d: 'Dans une semaine sans réponse', apres: 3 },
+    ],
+  },
+];
+
+const offres = [
+  {
+    id: 'automatisation', t: 'Une tâche automatisée',
+    d: 'Vous choisissez une tâche répétitive. Je la fais tourner toute seule.',
+    points: ['Elle est reliée à vos logiciels', 'Une personne valide avant tout envoi', 'Vous recevez un compte rendu à chaque fois'],
+  },
+  {
+    id: 'ia', t: "L'IA dans vos logiciels",
+    d: 'Votre équipe écrit à Claude, un assistant IA, et il agit dans vos logiciels.',
+    points: ['Chaque personne a son compte', 'Rien ne part sans votre accord', 'Chaque action est enregistrée'],
+  },
+  {
+    id: 'prospection', t: 'Prospection par mail',
+    d: 'Vos mails arrivent dans la boîte de réception de vos prospects.',
+    points: ["Des adresses d'envoi réservées à la prospection", '3 semaines de mise en route progressive', 'Un bilan chaque semaine'],
+  },
+] as const;
+
+const garanties = [
+  { t: 'Une personne valide', d: "Rien n'est envoyé à un client sans accord." },
+  { t: 'Tout est à votre nom', d: 'Le serveur, les comptes et les abonnements vous appartiennent.' },
+  { t: 'Chacun ses données', d: "L'IA n'a accès qu'aux données de la personne qui lui parle." },
+] as const;
+
+const faq = [
+  {
+    q: "Qu'est-ce qui peut s'automatiser chez nous ?",
+    a: 'Toute tâche qui revient souvent et dont vous pourriez expliquer les règles à un nouveau collègue. On le vérifie ensemble en 20 minutes, sur un exemple de votre entreprise.',
+  },
+  {
+    q: 'Faut-il changer nos outils ?',
+    a: "Rarement. Je relie entre eux les logiciels que vous avez déjà. Si l'un d'eux ne peut pas être relié, je vous le dis avant de commencer.",
+  },
+  {
+    q: "Et si l'IA se trompe ?",
+    a: "L'IA prépare le travail et une personne le valide avant tout envoi à un client. Chaque action est enregistrée.",
+  },
+  {
+    q: 'Faut-il un service informatique ?',
+    a: "Non. J'installe tout et je forme les personnes qui s'en servent. J'ai seulement besoin d'une personne qui décide et qui me donne les accès.",
+  },
+  {
+    q: 'Combien ça coûte ?',
+    a: 'Le travail à faire et le prix sont fixés par écrit avant de commencer. Le premier échange de 20 minutes est gratuit.',
+  },
+  {
+    q: 'Où travaillez-vous ?',
+    a: `À ${site.city}. Je me déplace en ${site.region} et je travaille à distance pour le reste de la France.`,
+  },
+  {
+    q: "Prospecter par mail, c'est légal ?",
+    a: "Entre professionnels, oui. La CNIL demande deux choses : indiquer d'où vient l'adresse et permettre de se désinscrire facilement.",
+    lien: { href: cnil, texte: 'Le détail est sur le site de la CNIL.' },
+  },
+];
+
+const person = {
+  '@type': 'Person',
+  '@id': `${Astro.site}#auteur`,
+  name: site.name,
+  jobTitle: site.role,
+  url: Astro.site?.href,
+  ...(site.hasPhoto ? { image: new URL('/portrait.jpg', Astro.site).href } : {}),
+  ...(site.linkedin ? { sameAs: [site.linkedin] } : {}),
+  knowsAbout: [
+    'n8n',
+    'Automatisation des tâches répétitives en PME',
+    'Automatisation de la prospection commerciale',
+    'Délivrabilité des e-mails (SPF, DKIM, DMARC)',
+    'Intégration d’API',
+    'Connecteurs MCP pour Claude',
+  ],
+  address: { '@type': 'PostalAddress', addressLocality: site.city, addressRegion: site.region, addressCountry: 'FR' },
+};
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebSite', '@id': `${Astro.site}#site`, url: Astro.site?.href, name: site.name, inLanguage: 'fr-FR', publisher: { '@id': person['@id'] } },
+      person,
+      {
+        '@type': 'ProfessionalService',
+        '@id': `${Astro.site}#service`,
+        name: `${site.name}, automatisation pour PME`,
+        description: site.tagline,
+        url: Astro.site?.href,
+        image: new URL('/og.png', Astro.site).href,
+        founder: { '@id': person['@id'] },
+        ...(site.phone ? { telephone: site.phone } : {}),
+        address: person.address,
+        areaServed: [{ '@type': 'AdministrativeArea', name: site.region }, { '@type': 'Country', name: 'France' }],
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: 'Offres',
+          itemListElement: [
+            { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Une tâche automatisée de bout en bout', description: 'Une tâche répétitive choisie ensemble, confiée à un programme branché sur les outils de l’entreprise par leur API, lancé par n8n, avec une validation humaine avant tout envoi vers un client.' } },
+            { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Premier cas d’usage IA', description: 'Claude branché sur un outil de l’entreprise (CRM, mails, devis), avec un compte par personne et une validation humaine avant chaque envoi.' } },
+            { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Prospection par mail sans spam', description: 'Domaines et boîtes d’envoi, réglages SPF, DKIM et DMARC, trois semaines de chauffe, séquence de trois mails et relevé de délivrabilité chaque semaine.' } },
+            { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Suivi mensuel', description: 'Surveillance et adaptation des automatisations en place.' } },
+          ],
+        },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: faq.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.lien ? `${f.a} ${f.lien.texte}` : f.a },
+        })),
+      },
+    ],
+  },
+];
+---
+
+<Base
+  title={`Freelance n8n : automatisation et IA pour les PME | ${site.name}`}
+  description={`Développeur automatisation freelance, ${site.region}. J'automatise les tâches répétitives de votre équipe et je relie l'IA à vos logiciels, avec n8n et vos API.`}
+  path="/"
+  schema={schema}
+>
+  <section class="duo hero" id="demo" aria-labelledby="t-hero" data-demo>
+    <div class="duo__a">
+      <p class="tag">Vous l'écrivez</p>
+      <h1 id="t-hero">Les tâches répétitives de votre équipe,<span class="sr"> faites par un robot.</span></h1>
+      <div class="talk">
+        <p class="talk__top"><i aria-hidden="true"></i>Claude<span>Démonstration, noms inventés</span></p>
+        {demos.map((d, i) => (
+          <div class="talk__thread" data-sc={i} hidden={i > 0}>
+            {d.msgs.map((m) => <p class={`msg msg--${m.de}`}>{m.t}</p>)}
+          </div>
+        ))}
+        <p class="talk__in" aria-hidden="true"><span data-typed></span><i class="caret"></i><b><Icon name="fleche" /></b></p>
+      </div>
+      <div class="tabs" role="group" aria-label="Choisir un exemple">
+        {demos.map((d, i) => (
+          <button type="button" data-tab={i} aria-pressed={i === 0 ? 'true' : 'false'}>{d.onglet}</button>
+        ))}
+      </div>
+      <span class="seam" aria-hidden="true"><Icon name="fleche" /></span>
+    </div>
+    <div class="duo__b">
+      <p class="tag tag--b">Le robot le fait</p>
+      <p class="h1" aria-hidden="true">faites par un robot.</p>
+      {demos.map((d, i) => (
+        <ul class="live" data-sc={i} hidden={i > 0} aria-label={`Ce que le robot fait : ${d.onglet}`}>
+          {d.actions.map((x) => (
+            <li data-apres={x.apres}><span class="live__box"><Icon name="fait" /></span><b>{x.t}</b><span>{x.d}</span></li>
+          ))}
+        </ul>
+      ))}
+      <p class="sub">Je relie ce robot aux logiciels que vous utilisez déjà. Rien ne part sans votre accord.</p>
+      <div class="cta-row">
+        <a class="btn" href={cta.href} data-umami-event="rdv-haut">{cta.label}<Icon name="fleche" /></a>
+        <span>C'est gratuit. En {site.region} ou à distance.</span>
+      </div>
+    </div>
+  </section>
+  <script is:inline>
+    (() => {
+      const root = document.querySelector('[data-demo]');
+      if (!root) return;
+      const threads = [...root.querySelectorAll('.talk__thread')];
+      const lives = [...root.querySelectorAll('.live')];
+      const tabs = [...root.querySelectorAll('[data-tab]')];
+      const typed = root.querySelector('[data-typed]');
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let run = 0;
+      const wait = (ms, id) => new Promise((ok) => setTimeout(() => id === run && ok(), ms));
+      const show = (i) => {
+        threads.forEach((t, k) => (t.hidden = k !== i));
+        lives.forEach((t, k) => (t.hidden = k !== i));
+        tabs.forEach((t, k) => t.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
+      };
+      const play = async (i, loop) => {
+        const id = ++run;
+        show(i);
+        typed.textContent = '';
+        if (calm) return;
+        const msgs = [...threads[i].children];
+        const acts = [...lives[i].children];
+        msgs.forEach((m) => m.classList.add('off'));
+        msgs.forEach((m) => m.classList.remove('wait'));
+        acts.forEach((a) => a.classList.add('off'));
+        await wait(500, id);
+        for (let k = 0; k < msgs.length; k++) {
+          const m = msgs[k];
+          if (m.classList.contains('msg--me')) {
+            const txt = m.dataset.t;
+            for (let c = 1; c <= txt.length; c++) {
+              typed.textContent = txt.slice(0, c);
+              await wait(22, id);
+            }
+            await wait(380, id);
+            typed.textContent = '';
+            m.classList.remove('off');
+          } else {
+            m.classList.add('wait');
+            m.classList.remove('off');
+            await wait(1000, id);
+            m.classList.remove('wait');
+          }
+          await wait(350, id);
+          for (const a of acts) {
+            if (Number(a.dataset.apres) === k) {
+              a.classList.remove('off');
+              await wait(520, id);
+            }
+          }
+          await wait(450, id);
+        }
+        if (loop) {
+          await wait(4200, id);
+          play((i + 1) % threads.length, true);
+        }
+      };
+      root.querySelectorAll('.msg').forEach((m) => (m.dataset.t = m.textContent));
+      root.classList.add('is-live');
+      tabs.forEach((t, k) => t.addEventListener('click', () => play(k, false)));
+      play(0, true);
+    })();
+  </script>
+
+  <section id="exemple" aria-labelledby="t-ex">
+    <div class="wrap">
+      <p class="eyebrow">Un exemple, pas à pas</p>
+      <h2 id="t-ex">Relancer les clients, sans y penser</h2>
+      <ol class="line line--5">
+        {etapes.map((e) => (
+          <li class={`stop stop--${e.type}`}>
+            <span class="stop__role">{e.role}</span>
+            <span class="stop__txt">{e.texte}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section id="offres" aria-labelledby="t-offres">
+    <div class="wrap">
+      <h2 id="t-offres">Trois façons de commencer</h2>
+      <ul class="offers">
+        {offres.map((o) => (
+          <li class="offer" id={o.id}>
+            <h3>{o.t}</h3>
+            <p>{o.d}</p>
+            <ul class="ticks">
+              {o.points.map((pt) => <li><Icon name="fait" />{pt}</li>)}
+            </ul>
+          </li>
+        ))}
+      </ul>
+      <p class="note">Le travail à faire et le prix sont fixés avant de commencer. Un suivi mensuel est possible ensuite.</p>
+    </div>
+  </section>
+
+  <section id="methode" aria-labelledby="t-methode">
+    <div class="wrap">
+      <h2 id="t-methode">Comment ça se passe</h2>
+      <ol class="line line--3">
+        <li class="stop"><span class="stop__txt">20 minutes</span><span class="stop__d">Vous me montrez la tâche.</span></li>
+        <li class="stop"><span class="stop__txt">Je construis</span><span class="stop__d">Je la relie à vos logiciels et je la teste.</span></li>
+        <li class="stop stop--humain"><span class="stop__txt">Ça tourne</span><span class="stop__d">Vous validez, je surveille que tout se passe bien.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="garanties" class="band" aria-labelledby="t-gar">
+    <div class="wrap">
+      <h2 id="t-gar">Ce qui ne change pas d'un projet à l'autre</h2>
+      {site.quote && (
+        <blockquote>
+          « {site.quote.text} »
+          <cite>{site.quote.author}</cite>
+        </blockquote>
+      )}
+      <ul class="keeps">
+        {garanties.map((g) => (
+          <li>
+            <Icon name="fait" />
+            <h3>{g.t}</h3>
+            <p>{g.d}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section id="qui" aria-labelledby="t-qui">
+    <div class="wrap who">
+      {site.hasPhoto && (
+        <img class="portrait" src="/portrait.jpg" alt={`Portrait de ${site.name}`} width="288" height="288" loading="lazy" decoding="async" />
+      )}
+      <div>
+        <h2 id="t-qui">{site.name}</h2>
+        <p class="sub">
+          Deux phrases sur vous : votre parcours, depuis quand vous êtes à votre compte, et ce qui fait que l'on
+          peut vous confier ses outils.
+        </p>
+        <ul class="tools" aria-label="Les outils dont je me sers">
+          {['n8n', 'Python', 'Node.js', 'Claude et connecteurs MCP', 'Docker'].map((o) => <li>{o}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="questions" aria-labelledby="t-faq">
+    <div class="wrap narrow">
+      <h2 id="t-faq">Questions fréquentes</h2>
+      {faq.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <p>
+            {f.a}
+            {f.lien && <>{' '}<a href={f.lien.href} rel="noopener">{f.lien.texte}</a></>}
+          </p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section id="contact" class="duo final" aria-labelledby="t-contact">
+    <div class="duo__a">
+      <h2 id="t-contact">Montrez-moi une tâche.<span class="sr"> Je vous dirai si un robot peut la faire.</span></h2>
+    </div>
+    <div class="duo__b">
+      <p class="h2" aria-hidden="true">Je vous dirai si un robot peut la faire.</p>
+      <div class="cta-row">
+        <a class="btn" href={cta.href} data-umami-event="rdv-bas">{cta.label}<Icon name="fleche" /></a>
+        <span>
+          {site.phone && <>ou <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></>}
+          {site.linkedin && <> · <a href={site.linkedin} rel="noopener">LinkedIn</a></>}
+        </span>
+      </div>
+    </div>
+  </section>
+</Base>

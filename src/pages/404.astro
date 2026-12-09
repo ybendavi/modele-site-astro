@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../config';
+---
+
+<Base title={`Page introuvable | ${site.name}`} description="Cette page n'existe pas ou a été déplacée." path="/404/" noindex>
+  <section class="page">
+    <div class="wrap">
+      <div class="part prose">
+        <p class="eyebrow">Erreur 404</p>
+        <h1>Cette page n'existe pas</h1>
+        <p>Le lien est peut-être ancien, ou l'adresse mal recopiée.</p>
+        <p><a class="btn" href="/">Revenir à l'accueil</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import { site, cta } from '../../config';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles', (a) => !a.data.draft);
+  return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+
+const { article } = Astro.props;
+const { Content } = await render(article);
+const { title, description, date, updated } = article.data;
+const url = new URL(`/articles/${article.id}/`, Astro.site).href;
+const fmt = (d: Date) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        headline: title,
+        description,
+        url,
+        mainEntityOfPage: url,
+        inLanguage: 'fr-FR',
+        datePublished: date.toISOString(),
+        dateModified: (updated ?? date).toISOString(),
+        image: new URL('/og.png', Astro.site).href,
+        author: { '@type': 'Person', '@id': `${Astro.site}#auteur`, name: site.name, url: Astro.site?.href },
+        publisher: { '@id': `${Astro.site}#auteur` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Accueil', item: Astro.site?.href },
+          { '@type': 'ListItem', position: 2, name: 'Articles', item: new URL('/articles/', Astro.site).href },
+          { '@type': 'ListItem', position: 3, name: title, item: url },
+        ],
+      },
+    ],
+  },
+];
+---
+
+<Base title={`${title} | ${site.name}`} description={description} path={`/articles/${article.id}/`} schema={schema} ogType="article">
+  <article class="page">
+    <div class="wrap">
+    <div class="part prose">
+      <p class="eyebrow"><a href="/articles/">Articles</a></p>
+      <h1>{title}</h1>
+      <p class="meta">
+        {site.name} · <time datetime={date.toISOString().slice(0, 10)}>{fmt(date)}</time>
+        {updated && <>, mis à jour le <time datetime={updated.toISOString().slice(0, 10)}>{fmt(updated)}</time></>}
+      </p>
+      <Content />
+      <p><a class="btn" href={cta.href} data-umami-event="rdv-article">{cta.label}</a></p>
+    </div>
+    </div>
+  </article>
+</Base>

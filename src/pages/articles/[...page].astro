@@ -1,0 +1,58 @@
+---
+// Liste des articles. Tant qu'aucun article n'est publié, cette page n'est pas générée :
+// pas de page vide dans Google, et le lien « Articles » n'apparaît pas dans le menu.
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { site } from '../../config';
+
+export async function getStaticPaths() {
+  const articles = (await getCollection('articles', (a) => !a.data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+  );
+  return articles.length ? [{ params: { page: undefined }, props: { articles } }] : [];
+}
+
+const { articles } = Astro.props;
+const fmt = (d: Date) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: `Articles de ${site.name}`,
+    url: new URL('/articles/', Astro.site).href,
+    author: { '@id': `${Astro.site}#auteur` },
+    blogPost: articles.map((a) => ({
+      '@type': 'BlogPosting',
+      headline: a.data.title,
+      url: new URL(`/articles/${a.id}/`, Astro.site).href,
+      datePublished: a.data.date.toISOString(),
+    })),
+  },
+];
+---
+
+<Base
+  title={`Articles : prospection par mail, n8n et IA en PME | ${site.name}`}
+  description="Des notes de terrain sur la délivrabilité des mails de prospection, n8n et l'IA branchée sur les outils d'une PME."
+  path="/articles/"
+  schema={schema}
+>
+  <section class="page">
+    <div class="wrap">
+      <div class="part">
+      <p class="eyebrow">Articles</p>
+      <h1>Notes de terrain sur l'automatisation en PME</h1>
+      <p class="lede">Ce que j'ai appris en montant de la prospection par mail, des flux n8n et de l'IA branchée sur un CRM.</p>
+      <ul class="posts">
+        {articles.map((a) => (
+          <li>
+            <a href={`/articles/${a.id}/`}>{a.data.title}</a>
+            <p>{a.data.description}</p>
+            <p class="meta"><time datetime={a.data.date.toISOString().slice(0, 10)}>{fmt(a.data.date)}</time></p>
+          </li>
+        ))}
+      </ul>
+      </div>
+    </div>
+  </section>
+</Base>
